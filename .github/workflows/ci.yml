@@ -36,9 +36,13 @@ jobs:
       - name: Install Dependencies
         if: steps.mdbook-cache.outputs.cache-hit != 'true'
         run: |
-          cargo install mdbook --version ${{ steps.mdbook-version.outputs.MDBOOK_VERSION }}
-          cargo install mdbook-linkcheck --version ${{ steps.mdbook-version.outputs.MDBOOK_LINKCHECK_VERSION }}
-          cargo install mdbook-toc --version ${{ steps.mdbook-version.outputs.MDBOOK_TOC_VERSION }}
+          cargo install mdbook --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_VERSION}
+          cargo install mdbook-linkcheck --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_LINKCHECK_VERSION}
+          cargo install mdbook-toc --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_TOC_VERSION}
+        env:
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_VERSION }}
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_LINKCHECK_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_LINKCHECK_VERSION }}
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_TOC_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_TOC_VERSION }}
 
       - name: Test book
         run: mdbook test
@@ -73,9 +77,13 @@ jobs:
       - name: Install Dependencies
         if: steps.mdbook-cache.outputs.cache-hit != 'true'
         run: |
-          cargo install mdbook --version ${{ steps.mdbook-version.outputs.MDBOOK_VERSION }}
-          cargo install mdbook-linkcheck --version ${{ steps.mdbook-version.outputs.MDBOOK_LINKCHECK_VERSION }}
-          cargo install mdbook-toc --version ${{ steps.mdbook-version.outputs.MDBOOK_TOC_VERSION }}
+          cargo install mdbook --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_VERSION}
+          cargo install mdbook-linkcheck --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_LINKCHECK_VERSION}
+          cargo install mdbook-toc --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_TOC_VERSION}
+        env:
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_VERSION }}
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_LINKCHECK_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_LINKCHECK_VERSION }}
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_TOC_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_TOC_VERSION }}
 
       - name: Build book for testing
         run: mdbook build
