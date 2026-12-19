@@ -54,9 +54,17 @@ jobs:
           mdbook build
           cp CNAME $GIT_DEPLOY_DIR
 
-      - name: Deploy to gh-pages
+      - name: Setup `git`
         run: |
           git config --global user.email "Runner@GH Actions Deployment"
           git config --global user.name "GH Actions Runner"
+          gh auth setup-git
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Deploy to gh-pages
+        run: |
           chmod u+x ci/ghpages-deploy.sh
           ./ci/ghpages-deploy.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
