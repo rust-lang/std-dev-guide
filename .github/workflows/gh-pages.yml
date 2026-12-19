@@ -5,6 +5,8 @@ on:
     branches:
       - main
 
+permissions: {}
+
 jobs:
   deploy:
     runs-on: ubuntu-22.04

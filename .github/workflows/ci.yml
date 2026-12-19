@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
 
+permissions: {}
+
 jobs:
   book-test:
     runs-on: ubuntu-22.04
