@@ -5,11 +5,17 @@ on:
     branches:
       - main
 
+permissions: {}
+
 jobs:
   deploy:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write # Required by `git push`.
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Read .env
         id: mdbook-version
@@ -21,7 +27,7 @@ jobs:
 
       - name: Cache binaries
         id: mdbook-cache
-        uses: actions/cache@v3
+        uses: actions/cache@6f8efc29b200d32929f49075959781ed54ec270c # v3.5.0
         with:
           path: |
             ~/.cargo/bin
@@ -36,9 +42,13 @@ jobs:
       - name: Install Dependencies
         if: steps.mdbook-cache.outputs.cache-hit != 'true'
         run: |
-          cargo install mdbook --version ${{ steps.mdbook-version.outputs.MDBOOK_VERSION }}
-          cargo install mdbook-linkcheck --version ${{ steps.mdbook-version.outputs.MDBOOK_LINKCHECK_VERSION }}
-          cargo install mdbook-toc --version ${{ steps.mdbook-version.outputs.MDBOOK_TOC_VERSION }}
+          cargo install mdbook --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_VERSION}
+          cargo install mdbook-linkcheck --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_LINKCHECK_VERSION}
+          cargo install mdbook-toc --version ${STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_TOC_VERSION}
+        env:
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_VERSION }}
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_LINKCHECK_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_LINKCHECK_VERSION }}
+          STEPS_MDBOOK_VERSION_OUTPUTS_MDBOOK_TOC_VERSION: ${{ steps.mdbook-version.outputs.MDBOOK_TOC_VERSION }}
 
       - name: Build book
         run: |
@@ -46,9 +56,17 @@ jobs:
           mdbook build
           cp CNAME $GIT_DEPLOY_DIR
 
-      - name: Deploy to gh-pages
+      - name: Setup `git`
         run: |
           git config --global user.email "Runner@GH Actions Deployment"
           git config --global user.name "GH Actions Runner"
+          gh auth setup-git
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Deploy to gh-pages
+        run: |
           chmod u+x ci/ghpages-deploy.sh
           ./ci/ghpages-deploy.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
